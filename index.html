@@ -79,9 +79,22 @@ nav{display:flex;background:#091a31;border-top:2px solid #1d4f7a}
 #rr{display:flex;flex-direction:column;gap:6px;text-align:center}#rr b{font-size:34px}
 .tiers{display:flex;gap:6px;overflow-x:auto}.tiers em{flex:none;font-style:normal;font-size:13px;padding:5px 8px;border:2px solid}
 #menu.ranked{background:#1c0f2e}
+#menu{background:linear-gradient(180deg,#10294d,#07121f)}#menu.ranked{background:linear-gradient(180deg,#2d1650,#0d0718)}
+#menu header{background:none;padding:16px 14px 10px}.logo{display:flex;align-items:center;gap:8px}.logo svg{width:30px;height:30px;color:#ff5a5f}
+#rank{background:rgba(255,255,255,.07);margin:0 10px;padding:12px;border-left:4px solid #ffd23f}#menu.ranked #rank{border-color:#c084fc}
+#lv,.hero{display:flex;gap:14px;align-items:center}.grow{flex:1;display:flex;flex-direction:column;gap:6px;text-align:left;font-size:14px}.grow b{font-size:21px}#rr .grow b{font-size:30px}
+.num{width:66px;height:66px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffd23f,#ff8a3d);color:#2b1600;font-size:28px;font-weight:700;line-height:1}.num small{font-size:11px}
+.bar{height:10px;background:rgba(0,0,0,.5)}#lv .bar i{background:linear-gradient(90deg,#ffd23f,#ff8a3d)}
+.tiers em{min-width:66px;display:flex;flex-direction:column;align-items:center;text-align:center;border:0;background:rgba(0,0,0,.3)}.tiers em.now{outline:2px solid #fff;outline-offset:-2px}
+.tabs{background:none}#menu .tabs button,#q{background:rgba(255,255,255,.1)}
+.song{margin:0 10px 10px;background:rgba(255,255,255,.08);min-height:120px}#menu.ranked .song{background:rgba(192,132,252,.14)}
+.cover{width:88px;color:#fff}.cover svg{width:40px;height:40px}
+#menu .song .go{display:flex;align-items:center;justify-content:center;gap:4px;background:#ff5a5f;color:#fff;border:0;font-size:18px}.go svg{width:18px;height:18px}
+.side span{color:rgba(255,255,255,.25)}
+#menu nav,#cust nav{background:#050d18}#menu nav button.on,#cust nav button.on{background:rgba(255,255,255,.1);box-shadow:inset 0 3px #ff5a5f}
 </style></head><body>
-<div id="menu" class="ov"><header><span>Ritmo Neon</span><label id=add>＋ Aggiungi<input id="file" type="file" accept="audio/*,.mp3,.m4a,.wav" multiple hidden></label></header>
-<div id="rank"><div><b id="rn"></b><span id="rx"></span></div><div class="bar"><i id="rf"></i></div><div id="rr"></div></div>
+<div id="menu" class="ov"><header><span class="logo"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 10h3v11H3zM10.500 3h3v18h-3zM18 7h3v14h-3z"/></svg>Ritmo Neon</span><label id=add>＋ Aggiungi<input id="file" type="file" accept="audio/*,.mp3,.m4a,.wav" multiple hidden></label></header>
+<div id="rank"><div id="lv"></div><div id="rr"></div></div>
 <div class="tabs seg" data-for="mode"><input id="q" type="search" placeholder="Cerca…" aria-label="Cerca canzone"></div>
 <p id="msg"></p><div id="list"></div>
 <button id="play" hidden>Riprova</button>
@@ -127,9 +140,18 @@ const str=n=>'★'.repeat(Math.min(3,n))+'☆'.repeat(Math.max(0,3-n))+(n>3?' '+
 function showBest(){const b=load(key);$('best').textContent=key?(b?'Record: '+b.p+'  '+str(b.s):'Nessun record per questa canzone'):''}
 const RANKS=[['Bronzo',0,'#cd7f32'],['Argento',200,'#cfd8e3'],['Oro',500,'#ffd23f'],['Platino',1000,'#5eead4'],['Diamante',2000,'#67c7ff'],['Maestro',4000,'#c084fc'],['Leggenda',8000,'#ff5a5f']];
 const rankOf=x=>RANKS.filter(r=>x>=r[1]).length-1,levelOf=x=>Math.floor((1+Math.sqrt(1+8*x/100))/2),need=l=>50*l*(l-1);
-function rankUI(){const x=load('xp')||0,l=levelOf(x),b=load('infbest')||0,r=RANKS[rankOf(b)],n=RANKS[rankOf(b)+1];
- $('rn').textContent='Livello '+l;$('rx').textContent=(x-need(l))+' / '+(need(l+1)-need(l))+' XP';$('rf').style.width=(x-need(l))/(need(l+1)-need(l))*100+'%';$('rf').style.background='#ffd23f';
- $('rr').innerHTML=`<b style="color:${r[2]}">♛ ${r[0]}</b><span>Miglior punteggio: ${b}</span><div class="bar"><i style="width:${n?(b-r[1])/(n[1]-r[1])*100:100}%;background:${r[2]}"></i></div><span>${n?'Ti mancano '+(n[1]-b)+' punti per '+n[0]:'Rank massimo!'}</span><div class="tiers">${RANKS.map(t=>`<em style="border-color:${t[2]};opacity:${b>=t[1]?1:.4}">${t[0]}<br>${t[1]}</em>`).join('')}</div>`}
+const ico=d=>`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`;
+const NOTE='M9 3v11.2A4 4 0 1 0 11 18V8h8v6.200A4 4 0 1 0 21 18V3z',PLAY='M7 4l13 8-13 8z';
+function badge(i,sz){const c=RANKS[i][2],mark=i>=5?'<path d="M14 40l-2-17 11 8 9-13 9 13 11-8-2 17z" fill="#fff"/>':'<path d="M32 17l5 10 11 1.500-8 7.500 2 11-10-5.500-10 5.500 2-11-8-7.500 11-1.500z" fill="#fff"/>';
+ return `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 2l27 11v19c0 15-12 25-27 30C17 57 5 47 5 32V13z" fill="${c}"/><path d="M32 9l20 8v15c0 11-8 19-20 23-12-4-20-12-20-23V17z" fill="rgba(0,0,0,.28)"/>${mark}</svg>`}
+const TITLES=['Principiante','Ritmista','Musicista','Virtuoso','Campione','Leggenda'];
+function rankUI(){
+ const x=load('xp')||0,l=levelOf(x),have=x-need(l),tot=need(l+1)-need(l);
+ $('lv').innerHTML=`<div class="num"><small>LIV</small>${l}</div><div class="grow"><b>${TITLES[Math.min(5,Math.floor((l-1)/5))]}</b><div class="bar"><i style="width:${have/tot*100}%"></i></div><span>Ancora ${tot-have} XP per il livello ${l+1}</span></div>`;
+ const b=load('infbest')||0,k=rankOf(b),r=RANKS[k],n=RANKS[k+1];let name=r[0],pct=100,msg='Rank massimo!';
+ if(n){const step=(n[1]-r[1])/3,d=Math.min(2,Math.floor((b-r[1])/step)),lo=r[1]+step*d,hi=Math.ceil(lo+step);name+=' '+['III','II','I'][d];pct=Math.max(0,(b-lo)/step*100);msg=`${Math.max(1,hi-b)} punti alla prossima divisione`}
+ $('rr').innerHTML=`<div class="hero">${badge(k,104)}<div class="grow"><b style="color:${r[2]}">${name}</b><span>Record Ranked: ${b}</span><div class="bar"><i style="width:${pct}%;background:${r[2]}"></i></div><span>${msg}</span></div></div><div class="tiers">${RANKS.map((t,q)=>`<em class="${q===k?'now':''}" style="opacity:${q<=k?1:.35}">${badge(q,34)}${t[0]}<br>${t[1]}</em>`).join('')}</div>`;
+}
 let gain='';
 function record(){const before=load('xp')||0,after=before+score;save('xp',after);gain='+'+score+' XP · Livello '+levelOf(after)+(levelOf(after)>levelOf(before)?' (SALITO!)':'');
  if(endless){const old=load('infbest')||0;if(score>old){save('infbest',score);if(rankOf(score)>rankOf(old))gain+=' · NUOVO RANK: '+RANKS[rankOf(score)][0]}}
@@ -163,14 +185,15 @@ function render(){rankUI();
  const L=$('list'),f=$('q').value.toLowerCase();L.textContent='';
  if(!songs.length){L.appendChild(el('p','empty','Nessuna canzone. Tocca “＋ Aggiungi” in basso e scegli i tuoi MP3.'));return}
  songs.filter(x=>x.name.toLowerCase().includes(f)).forEach((x,n)=>{
-  const row=el('div','song'),cv2=el('div','cover','♪'),info=el('div','info'),side=el('div','side'),lv=LV[x.lv],hue=[...x.name].reduce((a,c)=>a+c.charCodeAt(0),0)%360;
+  const row=el('div','song'),cv2=el('div','cover'),info=el('div','info'),side=el('div','side'),lv=LV[x.lv],hue=[...x.name].reduce((a,c)=>a+c.charCodeAt(0),0)%360;
   cv2.style.background=`linear-gradient(160deg,hsl(${hue},75%,55%),hsl(${(hue+60)%360},70%,30%))`;
+  cv2.innerHTML=ico(NOTE);
   const del=el('button','',"Elimina");del.onclick=()=>{if(del.textContent==='Elimina'){del.textContent='Confermi?';return}songs=songs.filter(y=>y!==x);try{if(db)store().delete(x.id)}catch(e){}if(cur===x){cur=null;$('play').hidden=true}render()};
   info.append(el('b','',(n+1)+'. '+x.name),x.url?el('small','','Di default'):del);
   const d=el('button','lv',lv[1]);d.style.background=lv[2];d.onclick=()=>{x.lv=(x.lv+1)%3;put(x);render()};
   const b=load('best:'+x.name+':'+lv[0]+$('mode').value),st=el('span'),k=b?Math.min(3,b.s):0;
   st.appendChild(el('i','','★'.repeat(k)));st.append('★'.repeat(3-k));
-  const go=el('button','go','GIOCA');go.onclick=()=>play(x);
+  const go=el('button','go');go.innerHTML=ico(PLAY)+'GIOCA';go.onclick=()=>play(x);
   side.append(d,st,go);row.append(cv2,info,side);L.appendChild(row)});
 }
 async function play(x){
