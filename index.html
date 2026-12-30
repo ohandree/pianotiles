@@ -92,6 +92,7 @@ nav{display:flex;background:#091a31;border-top:2px solid #1d4f7a}
 #menu .song .go{display:flex;align-items:center;justify-content:center;gap:4px;background:#ff5a5f;color:#fff;border:0;font-size:18px}.go svg{width:18px;height:18px}
 .side span{color:rgba(255,255,255,.25)}
 #menu nav,#cust nav{background:#050d18}#menu nav button.on,#cust nav button.on{background:rgba(255,255,255,.1);box-shadow:inset 0 3px #ff5a5f}
+.srank{align-self:stretch;display:flex;flex-direction:column;gap:4px;font-size:13px;padding-right:4px}.srank b{font-size:18px}.srank .bar{height:6px}
 </style></head><body>
 <div id="menu" class="ov"><header><span class="logo"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 10h3v11H3zM10.500 3h3v18h-3zM18 7h3v14h-3z"/></svg>Ritmo Neon</span><label id=add>＋ Aggiungi<input id="file" type="file" accept="audio/*,.mp3,.m4a,.wav" multiple hidden></label></header>
 <div id="rank"><div id="lv"></div><div id="rr"></div></div>
@@ -145,16 +146,17 @@ const NOTE='M9 3v11.2A4 4 0 1 0 11 18V8h8v6.200A4 4 0 1 0 21 18V3z',PLAY='M7 4l1
 function badge(i,sz){const c=RANKS[i][2],mark=i>=5?'<path d="M14 40l-2-17 11 8 9-13 9 13 11-8-2 17z" fill="#fff"/>':'<path d="M32 17l5 10 11 1.500-8 7.500 2 11-10-5.500-10 5.500 2-11-8-7.500 11-1.500z" fill="#fff"/>';
  return `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 2l27 11v19c0 15-12 25-27 30C17 57 5 47 5 32V13z" fill="${c}"/><path d="M32 9l20 8v15c0 11-8 19-20 23-12-4-20-12-20-23V17z" fill="rgba(0,0,0,.28)"/>${mark}</svg>`}
 const TITLES=['Principiante','Ritmista','Musicista','Virtuoso','Campione','Leggenda'];
+const songRank=nm=>Math.max(load('rk:'+nm)||0,...LV.map(v=>(load('best:'+nm+':'+v[0]+'inf')||{}).p||0));
+function rankInfo(b){const k=rankOf(b),r=RANKS[k],n=RANKS[k+1];if(!n)return{k,name:r[0],pct:100,msg:'Rank massimo!'};
+ const step=(n[1]-r[1])/3,d=Math.min(2,Math.floor((b-r[1])/step)),lo=r[1]+step*d;return{k,name:r[0]+' '+['III','II','I'][d],pct:Math.max(0,(b-lo)/step*100),msg:Math.max(1,Math.ceil(lo+step)-b)+' punti al prossimo'}}
 function rankUI(){
  const x=load('xp')||0,l=levelOf(x),have=x-need(l),tot=need(l+1)-need(l);
  $('lv').innerHTML=`<div class="num"><small>LIV</small>${l}</div><div class="grow"><b>${TITLES[Math.min(5,Math.floor((l-1)/5))]}</b><div class="bar"><i style="width:${have/tot*100}%"></i></div><span>Ancora ${tot-have} XP per il livello ${l+1}</span></div>`;
- const b=load('infbest')||0,k=rankOf(b),r=RANKS[k],n=RANKS[k+1];let name=r[0],pct=100,msg='Rank massimo!';
- if(n){const step=(n[1]-r[1])/3,d=Math.min(2,Math.floor((b-r[1])/step)),lo=r[1]+step*d,hi=Math.ceil(lo+step);name+=' '+['III','II','I'][d];pct=Math.max(0,(b-lo)/step*100);msg=`${Math.max(1,hi-b)} punti alla prossima divisione`}
- $('rr').innerHTML=`<div class="hero">${badge(k,104)}<div class="grow"><b style="color:${r[2]}">${name}</b><span>Record Ranked: ${b}</span><div class="bar"><i style="width:${pct}%;background:${r[2]}"></i></div><span>${msg}</span></div></div><div class="tiers">${RANKS.map((t,q)=>`<em class="${q===k?'now':''}" style="opacity:${q<=k?1:.35}">${badge(q,34)}${t[0]}<br>${t[1]}</em>`).join('')}</div>`;
+ $('rr').innerHTML=`<span>Ogni canzone ha il suo rank: punti in una sola partita</span><div class="tiers">${RANKS.map((t,q)=>`<em>${badge(q,34)}${t[0]}<br>${t[1]}</em>`).join('')}</div>`;
 }
 let gain='';
 function record(){const before=load('xp')||0,after=before+score;save('xp',after);gain='+'+score+' XP · Livello '+levelOf(after)+(levelOf(after)>levelOf(before)?' (SALITO!)':'');
- if(endless){const old=load('infbest')||0;if(score>old){save('infbest',score);if(rankOf(score)>rankOf(old))gain+=' · NUOVO RANK: '+RANKS[rankOf(score)][0]}}
+ if(endless){const old=songRank(song);if(score>old){save('rk:'+song,score);if(rankInfo(score).name!==rankInfo(old).name)gain+=' · NUOVO RANK: '+rankInfo(score).name}}
  const b=load(key)||{p:0,s:0},nu=score>b.p;save(key,{p:Math.max(score,b.p),s:Math.max(stars,b.s)});showBest();render();return (nu?'Nuovo record! ':'')+score+' punti '+str(stars)}
 const say=x=>$('msg').textContent=x;
 function make(wd,ht,draw){const c=document.createElement('canvas'),r=Math.min(2,devicePixelRatio||1);c.width=wd*r;c.height=ht*r;const x=c.getContext('2d');x.scale(r,r);draw(x);return c}
@@ -193,6 +195,9 @@ function render(){rankUI();
   const d=el('button','lv',lv[1]);d.style.background=lv[2];d.onclick=()=>{x.lv=(x.lv+1)%3;put(x);render()};
   const b=load('best:'+x.name+':'+lv[0]+$('mode').value),st=el('span'),k=b?Math.min(3,b.s):0;
   st.appendChild(el('i','','★'.repeat(k)));st.append('★'.repeat(3-k));
+  if($('mode').value){const pts=songRank(x.name),q=rankInfo(pts),c=RANKS[q.k][2];
+   cv2.innerHTML=badge(q.k,60);cv2.style.cssText='clip-path:none;background:rgba(0,0,0,.3)';
+   const box=el('div','srank');box.innerHTML=`<b style="color:${c}">${q.name}</b><div class="bar"><i style="width:${q.pct}%;background:${c}"></i></div><span>Record ${pts} · ${q.msg}</span>`;info.insertBefore(box,del.parentNode===info?del:info.lastChild)}
   const go=el('button','go');go.innerHTML=ico(PLAY)+'GIOCA';go.onclick=()=>play(x);
   side.append(d,st,go);row.append(cv2,info,side);L.appendChild(row)});
 }
@@ -314,7 +319,6 @@ function draw(now){
   if(on&&o.held!=null&&clock>=end){o.held=null;o.full=1;score+=5*mult();fx.push({x:(o.l+.5)*w,y:line-60,n:now,s:'+'+5*mult(),f:'700 30px Fredoka',c:'#fde047'})}
   if(o.hold&&(!o.done||o.held!=null)&&!pics.ti){
    const r=w/2-2,top=y-h,c=TL[look.tl];g.fillStyle=c[0];g.beginPath();g.fillRect(x,top,w,h);
-   g.fillStyle='rgba(255,255,255,.7)';g.fillRect(x+w/2-1,top-h*.35,2,h*.35);
   }else{g.globalAlpha=o.done&&o.held==null?.2:1;g.drawImage(o.hold?spr.hold:spr.tap,x,y-h,w,h);g.globalAlpha=1}
   if(o.held!=null){
    const p=.5+.5*Math.sin(now/90),q=g.createLinearGradient(0,y-h,0,y);q.addColorStop(0,'#22d3ee');q.addColorStop(.5,'#a5f3fc');q.addColorStop(1,'#e879f9');
@@ -322,7 +326,7 @@ function draw(now){
    g.globalAlpha=.25*p;g.fillRect(x-6,y-h-6,w+12,h+12);g.globalAlpha=1;
   }
   if(o.hold&&(!o.done||o.held!=null)){
-   const k=o.full?1:o.held!=null?Math.max(0,Math.min(1,(clock-o.from)/(end-o.from)*1.55)):0,dy=y-30-k*(h-60),m=o.held!=null?64:44;
+   const k=o.full?1:o.held!=null?Math.max(0,Math.min(1,(clock-o.from)/(end-o.from)*2.2)):0,dy=y-30-k*(h-60),m=o.held!=null?64:44;
    g.fillStyle='rgba(255,255,255,.25)';g.fillRect(x+w/2-2,y-h+18,4,h-48);
    g.drawImage(spr.dot,x+w/2-m/2,dy-m/2,m,m);
   }
