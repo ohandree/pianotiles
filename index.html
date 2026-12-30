@@ -159,6 +159,7 @@ function render(){
 }
 async function play(x){
  if(busy)return;busy=true;
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
   if(cur!==x){say('Carico la canzone…');const data=await x.blob.arrayBuffer();buf=await new Promise((ok,no)=>ac.decodeAudioData(data,ok,no));cur=x}
   song=x.name;$('diff').value=LV[x.lv][0];say('');$('play').hidden=false;$('play').textContent='Riprova: '+x.name.slice(0,24);stop();$('menu').hidden=true;$('ready').hidden=false;$('rt').textContent=x.name;
