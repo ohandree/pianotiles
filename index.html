@@ -59,12 +59,12 @@ nav{display:flex;background:#091a31;border-top:2px solid #1d4f7a}
 #pm{padding-top:150px;background:rgba(4,14,28,.3)}#pm h1{font-size:34px;letter-spacing:2px}
 #pm #resume{width:280px;padding:18px;font-size:22px;font-weight:700;background:#ff5a5f;border:0}
 #pm .two{display:flex;gap:10px;width:280px}#pm .two button{flex:1;width:auto;padding:14px 0;background:rgba(6,21,40,.7);border:2px solid rgba(255,255,255,.6)}
-#pause{top:calc(env(safe-area-inset-top,0px) + 90px);left:12px;width:46px;height:46px;border:0}
+#pause{top:calc(env(safe-area-inset-top,0px) + 116px);left:12px;width:46px;height:46px;border:0}
 #ready{position:fixed;inset:0;z-index:1;max-width:520px;margin:0 auto}#ready[hidden]{display:none}
 .band{position:absolute;top:28%;left:0;right:0;padding:24px 16px;display:flex;flex-direction:column;gap:14px;text-align:center;background:rgba(20,130,150,.7);color:#fff}
 .band b{font-size:30px;overflow-wrap:anywhere}.band span{font-size:22px;color:#fff200}
 #go{position:absolute;left:25%;width:25%;bottom:14%;height:24%;border:0;background:#0d1b7a;color:#fff;font:inherit;font-size:24px;padding:0}
-#back{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 90px);border:0;padding:12px 18px;background:rgba(0,0,0,.35);color:#fff;font:inherit}
+#back{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 116px);border:0;padding:12px 18px;background:rgba(0,0,0,.35);color:#fff;font:inherit}
 #end{background:linear-gradient(160deg,rgba(40,110,220,.95),rgba(130,60,210,.96));gap:10px;animation:fade .4s}#end p{margin:0;overflow-wrap:anywhere}
 #end h1{font-size:38px;margin:0;animation:drop .6s cubic-bezier(.2,1.6,.4,1)}
 #ei{display:flex;gap:6px;font-size:46px;margin:12px 0}#ei span{color:rgba(255,255,255,.3);animation:drop .5s cubic-bezier(.2,2,.4,1) backwards}#ei span.got{color:#ffe14d;text-shadow:0 0 16px #ffb800}
@@ -308,15 +308,15 @@ function draw(now){
  g.textAlign='center';g.fillStyle='#fff';
  fx=fx.filter(f=>now-f.n<350);
  for(const f of fx){const q=Math.max(0,(now-f.n)/350);g.globalAlpha=1-q;g.strokeStyle=f.c;g.fillStyle=f.c;g.lineWidth=3;g.font=f.f+',sans-serif';g.fillText(f.s,Math.max(70,Math.min(W-70,f.x)),f.y-40-q*30);g.globalAlpha=1}
- g.fillStyle='#fff';g.font='700 60px Fredoka,sans-serif';g.fillText(score,W/2,140);
- if(on&&stars>=3){g.font='700 22px Fredoka,sans-serif';g.fillText('×'+mult()+(endless&&clock>=buf.duration?'  Giro '+(Math.floor(clock/buf.duration)+1):''),W/2,168)}
+ g.fillStyle='#fff';g.font='700 60px Fredoka,sans-serif';g.fillText(score,W/2,166);
+ if(on&&stars>=3){g.font='700 22px Fredoka,sans-serif';g.fillText('×'+mult()+(endless&&clock>=buf.duration?'  Giro '+(Math.floor(clock/buf.duration)+1):''),W/2,194)}
  if(count){g.font='700 110px Fredoka,sans-serif';g.fillText(count,W/2,H*.55)}
- if(combo&&now-perf<600){const q='#fdba74';g.font='700 30px Fredoka,sans-serif';g.fillStyle=q;g.fillText('PERFETTO ×'+combo,W/2,205)}
+ if(combo&&now-perf<600){const q='#fdba74';g.font='700 30px Fredoka,sans-serif';g.fillStyle=q;g.fillText('PERFETTO ×'+combo,W/2,231)}
  burst=burst.filter(p=>now-p.n<400);g.fillStyle='#fff';
  for(const p of burst){const q=Math.max(0,(now-p.n)/400);g.globalAlpha=1-q;for(let j=0;j<5;j++){const d=20+q*(50+j%3*20),z=8-q*6;g.fillRect(p.x+Math.cos(j*1.26)*d,p.y+Math.sin(j*1.26)*d,z,z)}g.globalAlpha=1}
  const pr=on?Math.max(0,Math.min(1,clock/buf.duration)):0,at=[1/6,2/6,3/6,4/6,5/6,.98],X=a=>24+(W-48)*a;
  if(on)while(stars<6&&pr>=at[stars]){stars++;starAt=now}
- g.save();g.translate(0,22);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(X(0),31,X(1)-X(0),4);g.fillStyle='#fff';g.fillRect(X(0),31,(X(1)-X(0))*pr,4);g.beginPath();g.arc(X(0),33,6,0,7);g.fill();
+ g.save();g.translate(0,48);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(X(0),31,X(1)-X(0),4);g.fillStyle='#fff';g.fillRect(X(0),31,(X(1)-X(0))*pr,4);g.beginPath();g.arc(X(0),33,6,0,7);g.fill();
  at.forEach((a,i)=>{g.fillStyle=i<stars?'#fde047':'#fff';g.font=((i<stars?34:28)+(i===stars-1?Math.max(0,1-(now-starAt)/500)*26:0))+'px sans-serif';
   if(i<3)g.fillText('★',X(a),44);else{const x=X(a);g.beginPath();[[-13,42],[-15,22],[-6,31],[0,19],[6,31],[15,22],[13,42]].forEach(([dx,y])=>g.lineTo(x+dx,y));g.fill()}});g.restore();
 }
